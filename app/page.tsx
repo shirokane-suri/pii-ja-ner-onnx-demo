@@ -51,8 +51,8 @@ export default function Home() {
       <section className="about" id="about" aria-labelledby="about-title">
         <div className="about-intro">
           <p className="section-label"><span>02</span> ABOUT THE MODEL</p>
-          <h2 id="about-title">PII検出を、<br />プロダクトの近くへ。</h2>
-          <p>日本語テキストから個人を特定しうる情報をトークン単位で抽出するBERTベースのNERモデルです。量子化済みONNXを配布しているため、サーバーだけでなくブラウザやエッジ環境にも組み込めます。</p>
+          <h2 id="about-title">PII検出を、<br />自社の環境内で。</h2>
+          <p>日本語テキストから個人を特定しうる情報をトークン単位で抽出するBERTベースのNERモデルです。量子化済みONNXを配布しているため、サーバーだけでなくブラウザやモバイル、エッジ環境にも組み込めます。</p>
           <a href={MODEL_URL} target="_blank" rel="noreferrer">Hugging Faceで詳細を見る <span>↗</span></a>
         </div>
 
