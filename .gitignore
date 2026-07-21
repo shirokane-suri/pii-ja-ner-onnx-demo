@@ -16,7 +16,10 @@
 # next.js
 /.next/
 /.vinext/
+/dist/
+/.wrangler/
 /out/
+/.vercel/
 
 # misc
 .DS_Store
@@ -30,13 +33,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-
-# vercel
-.vercel
+!.env.example
 
 # typescript
 next-env.d.ts
-/dist/
-/.wrangler/
-/outputs/
-/work/
+
+# generated ONNX Runtime artifacts
+/public/ort/*.wasm

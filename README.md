@@ -1,98 +1,105 @@
-# vinext-starter
+# PII-JA NER Browser Demo
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+[ssl-jp/pii-ja-ner-onnx](https://huggingface.co/ssl-jp/pii-ja-ner-onnx) を、ONNX Runtime WebのWasmまたはWebGPUで試せるNext.jsデモです。
 
-## Prerequisites
+入力テキストと推論処理はブラウザ内に留まり、デモ用のバックエンドAPIには送信されません。初回実行時のみ、Hugging Faceから量子化ONNXモデル（約105.4 MiB）と語彙ファイルを取得します。
 
-- Node.js `>=22.13.0`
+![PII-JA NER Browser Demo](./public/og.png)
 
-## Quick Start
+## Features
+
+- 日本語テキストから18種類のPII候補を検出
+- ONNX Runtime WebのWasm / WebGPUを切り替え可能
+- モデルのダウンロード進捗、初期化、推論状態を表示
+- BIOラベルを文字列範囲へ統合し、検出箇所と信頼度を可視化
+- サーバーへ入力テキストを送らないオンデバイス推論
+
+## Requirements
+
+- Node.js 20.19以降（Node.js 22系は22.13以降）
+- npm
+- Wasm対応ブラウザ
+- WebGPUを使う場合は、WebGPU対応ブラウザ・端末
+
+## Getting started
 
 ```bash
+git clone <your-repository-url>
+cd pii-ja-ner-onnx-demo
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+`npm install`時に、`onnxruntime-web`と同じバージョンのWasmバイナリが`public/ort/`へコピーされます。生成されたWasmはGit管理しません。
 
-## Included Shape
+開発サーバーが起動したら、[http://localhost:3000](http://localhost:3000)を開いてください。
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+## Commands
 
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+npm run dev    # 開発サーバー
+npm run lint   # ESLint
+npm run build  # 本番ビルド
+npm run check  # lintと本番ビルド
+npm run start  # 本番サーバー
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## Configuration
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+環境変数なしでも動作します。公開URLやソースコードへのリンクを設定する場合は、`.env.example`を`.env.local`へコピーしてください。
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+| Variable | Description |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Open Graph用の正規サイトURL |
+| `NEXT_PUBLIC_SOURCE_URL` | 画面に表示する公開ソースコードのURL |
+| `NEXT_PUBLIC_MODEL_BASE_URL` | モデルと語彙を取得するベースURL |
+| `NEXT_PUBLIC_MODEL_REVISION` | Hugging Faceのrevision。既定値は`main` |
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+`NEXT_PUBLIC_MODEL_BASE_URL`を設定した場合は、その値が`NEXT_PUBLIC_MODEL_REVISION`より優先されます。
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+## How it works
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+1. Hugging Faceから`model_quantized.onnx`と`vocab.txt`を取得します。
+2. `Intl.Segmenter`とWordPieceで入力をトークナイズします。
+3. ONNX Runtime Webで`input_ids`と`attention_mask`を推論します。
+4. トークンごとのBIOラベルを元の文字列範囲へ統合します。
 
-## Useful Commands
+主な実装は次のファイルに分かれています。
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+- `app/components/NerDemo.tsx`: ダウンロード、セッション管理、画面状態
+- `app/lib/model-config.ts`: モデルURL、ラベル、表示設定
+- `app/lib/ner.ts`: トークナイズとBIOラベル統合
+- `app/lib/ort.ts`: ONNX Runtime Webの初期化
+- `scripts/sync-ort-wasm.mjs`: Wasmバイナリの配置
 
-## Learn More
+## Deploy to Vercel
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+このリポジトリをGitHubへpushし、Vercelで「New Project」からインポートしてください。Framework PresetはNext.jsとして自動認識され、通常は追加設定なしでデプロイできます。
+
+本番URLが決まったら、VercelのEnvironment Variablesに`NEXT_PUBLIC_SITE_URL`と`NEXT_PUBLIC_SOURCE_URL`を設定して再デプロイしてください。
+
+モデル本体はHugging Faceからブラウザへ直接配信されます。Vercel Functionsや独自APIを経由させる必要はありません。
+
+## Privacy and limitations
+
+- 入力テキストはブラウザ内で処理されますが、モデルと語彙の取得時にはHugging Faceへのネットワーク通信が発生します。
+- このデモは検証用のリファレンス実装です。すべての個人情報の検出を保証するものではありません。
+- ブラウザ版Tokenizerは学習時の`BertJapaneseTokenizer` / MeCabと完全には一致しません。正式な精度評価ではPython版Tokenizerを使用してください。
+- 本番利用では、対象データでの精度評価、誤検知・見逃しへの対策、ブラウザ互換性、セキュリティ設計が必要です。
+- Issue、ログ、スクリーンショットへ実際の個人情報を投稿しないでください。
+
+## Model and license
+
+- Model: [ssl-jp/pii-ja-ner-onnx](https://huggingface.co/ssl-jp/pii-ja-ner-onnx)
+- Model license: Apache-2.0
+- Demo source license: Apache-2.0
+
+モデルの利用条件、学習データ、評価結果、制限事項はHugging Faceのモデルカードも確認してください。
+
+## Contributing
+
+IssueやPull Requestを歓迎します。変更前に`npm run check`を実行してください。実データや個人情報を再現ケースとして投稿しないでください。
+
+## Commercial support
+
+精度評価、追加学習、既存システムへの組み込み、オンプレミス対応などのご相談は、[白金数理合同会社のお問い合わせフォーム](https://www.shirokane-suri.com/ja/contact)からご連絡ください。
