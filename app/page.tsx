@@ -1,7 +1,7 @@
 import NerDemo from "./components/NerDemo";
 
 const MODEL_URL = "https://huggingface.co/ssl-jp/pii-ja-ner-onnx";
-const CORPORATE_URL = "https://shirokane-suri.com";
+const CONTACT_URL = "https://www.shirokane-suri.com/ja/contact";
 
 export default function Home() {
   return (
@@ -110,14 +110,16 @@ const output = await session.run({
         </div>
         <div className="cta-copy">
           <p>PIIマスキング、入力監査、オンデバイス推論、既存システムへの組み込みなど、要件整理から実装までご相談いただけます。</p>
-          <a href={CORPORATE_URL} target="_blank" rel="noreferrer"><span>コーポレートサイトのお問い合わせへ</span><i>↗</i></a>
+          <a href={CONTACT_URL} target="_blank" rel="noreferrer">
+            <span className="cta-link-copy"><strong>システム開発のご相談はこちら</strong><small>白金数理合同会社</small></span><i>↗</i>
+          </a>
         </div>
       </section>
 
       <footer>
         <div className="brand"><span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span><span>PII-JA / NER</span></div>
         <p>Japanese PII detection model · Browser demo</p>
-        <div><a href={MODEL_URL} target="_blank" rel="noreferrer">Hugging Face ↗</a><a href={CORPORATE_URL} target="_blank" rel="noreferrer">Shirokane Suri ↗</a></div>
+        <div><a href={MODEL_URL} target="_blank" rel="noreferrer">Hugging Face ↗</a><a href={CONTACT_URL} target="_blank" rel="noreferrer">Contact ↗</a></div>
       </footer>
     </main>
   );
