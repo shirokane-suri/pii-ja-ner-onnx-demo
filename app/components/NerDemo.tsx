@@ -193,6 +193,7 @@ export default function NerDemo() {
   const hasWebGpu = useSyncExternalStore(subscribeToWebGpu, getWebGpuSnapshot, () => false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState(0);
+  const [modelReady, setModelReady] = useState(false);
   const [message, setMessage] = useState("入力テキストはブラウザの外へ送信されません");
   const [result, setResult] = useState<Result | null>(null);
   const modelRef = useRef<Uint8Array | null>(null);
@@ -225,6 +226,7 @@ export default function NerDemo() {
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     modelRef.current = bytes;
+    setModelReady(true);
     return bytes;
   };
 
@@ -309,8 +311,16 @@ export default function NerDemo() {
           <div className="pane-label"><label htmlFor="pii-input">INPUT / JAPANESE TEXT</label><span>{text.length} chars</span></div>
           <textarea id="pii-input" value={text} onChange={(event) => { setText(event.target.value); setResult(null); }} disabled={running} maxLength={1400} />
           <div className="examples"><span>EXAMPLES</span>{EXAMPLES.map((example, index) => <button key={example} type="button" onClick={() => { setText(example); setResult(null); }}>0{index + 1}</button>)}</div>
+          <div className={`model-preflight ${modelReady ? "ready" : phase === "downloading" ? "loading" : ""}`}>
+            <i />
+            <div>
+              <span>{modelReady ? "MODEL READY" : phase === "downloading" ? "DOWNLOADING MODEL" : "FIRST RUN DOWNLOAD"}</span>
+              <strong>{modelReady ? "モデルはメモリにロード済みです" : "解析の前にモデルを読み込みます"}</strong>
+            </div>
+            <b>{modelReady ? "READY" : phase === "downloading" ? `${progress.toFixed(0)}%` : "105.4 MiB"}</b>
+          </div>
           <button className="analyze" type="button" onClick={analyze} disabled={!text.trim() || running}>
-            <span>{phase === "downloading" ? `MODEL ${progress.toFixed(0)}%` : phase === "initializing" ? "INITIALIZING" : phase === "inferencing" ? "ANALYZING" : "ANALYZE TEXT"}</span><i>{running ? "•••" : "→"}</i>
+            <span>{phase === "downloading" ? `DOWNLOADING · ${progress.toFixed(0)}%` : phase === "initializing" ? "INITIALIZING" : phase === "inferencing" ? "ANALYZING" : modelReady ? "ANALYZE TEXT" : "LOAD MODEL & ANALYZE"}</span><i>{running ? "•••" : "→"}</i>
           </button>
           <p className={`run-status ${phase}`} role="status"><i />{message}</p>
         </div>
