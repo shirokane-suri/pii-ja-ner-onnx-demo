@@ -39,8 +39,9 @@ main { overflow: hidden; }
 .hero { min-height: 640px; padding: 88px 0 84px; display: grid; grid-template-columns: minmax(0,1.35fr) minmax(350px,.65fr); gap: 90px; align-items: end; }
 .eyebrow, .section-label { margin: 0 0 27px; color: var(--muted); font: 9px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
 .eyebrow span, .section-label span { margin-right: 14px; color: var(--ink); }
-.hero h1 { max-width: 900px; margin: 0; font-size: clamp(55px, 6.7vw, 101px); line-height: .94; letter-spacing: -.078em; font-weight: 750; }
-.hero h1 em { position: relative; z-index: 0; white-space: nowrap; font-style: normal; }
+.hero h1 { max-width: 900px; margin: 0; font-size: clamp(32px, 6.1vw, 88px); line-height: 1.08; letter-spacing: -.068em; font-weight: 750; }
+.hero h1 > span, .hero h1 em { white-space: nowrap; }
+.hero h1 em { position: relative; z-index: 0; font-style: normal; }
 .hero h1 em::after { content: ""; position: absolute; left: -.01em; right: -.04em; bottom: .03em; z-index: -1; height: .18em; background: var(--lime); transform: scaleX(.08); transform-origin: left; animation: underline-in .9s .2s cubic-bezier(.16,1,.3,1) forwards; }
 @keyframes underline-in { to { transform: scaleX(1); } }
 .hero-lead { max-width: 690px; margin: 34px 0 0; color: #555b52; font-size: 15px; line-height: 1.9; }
@@ -66,7 +67,7 @@ main { overflow: hidden; }
 .demo { margin-bottom: 126px; padding: 42px; border: 1px solid var(--ink); border-radius: 24px; background: var(--paper-bright); box-shadow: 0 30px 90px rgba(21,23,19,.12); }
 .demo-heading { margin-bottom: 32px; display: flex; align-items: flex-end; justify-content: space-between; gap: 35px; }
 .demo-heading .section-label { margin-bottom: 12px; }
-.demo-heading h2 { margin: 0; font-size: clamp(37px, 4.4vw, 61px); line-height: 1; letter-spacing: -.065em; }
+.demo-heading h2 { margin: 0; font-size: clamp(37px, 4.4vw, 61px); line-height: 1.14; letter-spacing: -.06em; }
 .backend-picker { display: flex; gap: 7px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: #eef0e9; }
 .backend-picker button { min-width: 126px; height: 42px; padding: 0 11px; display: grid; grid-template-columns: 7px 1fr auto; align-items: center; gap: 7px; border: 0; border-radius: 8px; background: transparent; color: #797e75; cursor: pointer; text-align: left; font: 8px var(--mono); transition: background .2s, color .2s, transform .2s; }
 .backend-picker button > i { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
@@ -138,7 +139,7 @@ main { overflow: hidden; }
 .demo-note span { margin-right: 8px; color: var(--ink); font-weight: 700; text-transform: uppercase; }
 
 .about { padding: 118px 0 132px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 100px; border-top: 1px solid var(--ink); }
-.about-intro h2, .usage-heading h2 { margin: 0; font-size: clamp(43px, 5.2vw, 72px); line-height: 1; letter-spacing: -.07em; }
+.about-intro h2, .usage-heading h2 { margin: 0; font-size: clamp(43px, 5.2vw, 72px); line-height: 1.14; letter-spacing: -.064em; }
 .about-intro > p:last-of-type { max-width: 500px; margin: 27px 0 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
 .about-intro a { display: inline-block; margin-top: 25px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); text-decoration: none; font: 8px var(--mono); letter-spacing: .09em; }
 .feature-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
@@ -162,7 +163,7 @@ main { overflow: hidden; }
 .labels { padding: 54px; display: grid; grid-template-columns: 280px 1fr; gap: 65px; border-radius: 22px; background: var(--ink); color: #fff; }
 .labels-heading .section-label { color: #7b8277; }
 .labels-heading .section-label span { color: var(--lime); }
-.labels-heading h2 { margin: 0; font-size: 40px; letter-spacing: -.055em; }
+.labels-heading h2 { margin: 0; font-size: 40px; line-height: 1.16; letter-spacing: -.05em; }
 .label-cloud { display: grid; grid-template-columns: repeat(3,1fr); }
 .label-cloud div { min-width: 0; padding: 14px 12px; display: grid; grid-template-columns: 25px minmax(0,1fr); border-bottom: 1px solid rgba(255,255,255,.1); }
 .label-cloud span { grid-row: 1 / 3; color: #636a60; font: 6px var(--mono); }
@@ -193,7 +194,7 @@ main { overflow: hidden; }
 .cta-signal i:nth-child(2) { inset: 15px; }
 .cta-signal i:nth-child(3) { inset: 31px; background: var(--ink); }
 .cta > div:nth-child(2) p { margin: 0 0 15px; font: 7px var(--mono); letter-spacing: .11em; }
-.cta h2 { margin: 0; font-size: clamp(38px,4.8vw,66px); line-height: .96; letter-spacing: -.068em; }
+.cta h2 { margin: 0; font-size: clamp(38px,4.8vw,66px); line-height: 1.12; letter-spacing: -.062em; }
 .cta-copy > p { margin: 0; font-size: 12px; line-height: 1.8; }
 .cta-copy a { height: 56px; margin-top: 22px; padding: 0 11px 0 18px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px; background: var(--ink); color: #fff; text-decoration: none; font-size: 10px; font-weight: 700; transition: transform .2s; }
 .cta-copy a i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); font-style: normal; transition: transform .3s; }
@@ -217,7 +218,6 @@ footer > div:last-child a { padding-bottom: 5px; border-bottom: 1px solid var(--
   .site-header { grid-template-columns: 1fr auto; }
   .site-header nav { display: none; }
   .hero { min-height: auto; padding: 65px 0; }
-  .hero h1 em { white-space: normal; }
   .demo { padding: 28px; border-radius: 18px; }
   .demo-heading { align-items: flex-start; flex-direction: column; }
   .demo-console { grid-template-columns: 1fr; }
@@ -233,7 +233,7 @@ footer > div:last-child a { padding-bottom: 5px; border-bottom: 1px solid var(--
 @media (max-width: 540px) {
   .site-header { height: 72px; }
   .header-link { font-size: 6px; }
-  .hero h1 { font-size: clamp(48px,15vw,68px); }
+  .hero h1 { font-size: clamp(31px,8.2vw,42px); }
   .hero-lead { font-size: 13px; }
   .hero-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
   .model-card { box-shadow: 8px 8px 0 rgba(21,23,19,.06); }

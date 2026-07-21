@@ -22,7 +22,7 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow"><span>OPEN MODEL</span> Japanese PII token classification</p>
-          <h1>日本語の個人情報を、<br /><em>ブラウザの中で。</em></h1>
+          <h1><span>日本語の個人情報を、</span><br /><em>ブラウザの中で。</em></h1>
           <p className="hero-lead">氏名、住所、電話番号、メールアドレスなどを検出する日本語NERモデル。ONNX Runtime Webを使い、テキストをサーバーへ送信せずに試せます。</p>
           <div className="hero-actions">
             <a className="primary-action" href="#demo"><span>モデルを試す</span><i>↓</i></a>
